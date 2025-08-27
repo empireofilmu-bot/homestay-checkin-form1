@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Homestay Check-in Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f9fafb; padding:20px; }
+    form { background:#fff; padding:20px; border-radius:12px; max-width:600px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    h2 { text-align:center; color:#2563eb; }
+    label { display:block; margin-top:10px; font-weight:bold; }
+    input, textarea, select { width:100%; padding:10px; margin-top:5px; border:1px solid #ddd; border-radius:8px; }
+    button { margin-top:20px; padding:12px; width:100%; background:#2563eb; color:#fff; font-size:16px; border:none; border-radius:8px; cursor:pointer; }
+    button:hover { background:#1e40af; }
+    .success { color:green; font-weight:bold; text-align:center; margin-top:15px; }
+    .error { color:red; font-weight:bold; text-align:center; margin-top:15px; }
+  </style>
+</head>
+<body>
+  <form id="checkinForm">
+    <h2>🏠 Borang Check-in Homestay</h2>
+    
+    <label>Nama Penuh</label>
+    <input type="text" name="nama" required>
+    
+    <label>No. IC / Passport</label>
+    <input type="text" name="ic" required>
+    
+    <label>No. Telefon</label>
+    <input type="text" name="telefon" required>
+    
+    <label>Email</label>
+    <input type="email" name="email" required>
+    
+    <label>Alamat</label>
+    <textarea name="alamat" rows="3" required></textarea>
+    
+    <label>Tarikh Check-in</label>
+    <input type="date" name="checkin" required>
+    
+    <label>Tarikh Check-out</label>
+    <input type="date" name="checkout" required>
+    
+    <label>Bilangan Tetamu</label>
+    <input type="number" name="bilangan" required>
+    
+    <label>Lokasi Homestay</label>
+    <input type="text" name="lokasi" required>
+    
+    <label>
+      <input type="checkbox" name="persetujuan" value="true" required>
+      Saya bersetuju dengan syarat & peraturan homestay
+    </label>
+    
+    <label>
+      <input type="checkbox" name="pengesahanGambar" value="true" required>
+      Saya mengesahkan maklumat adalah tepat
+    </label>
+    
+    <label>Tarikh Tandatangan</label>
+    <input type="date" name="tarikhTandatangan" required>
+    
+    <button type="submit">Hantar</button>
+    
+    <div id="responseMsg"></div>
+  </form>
+
+  <script>
+    const scriptURL = "YOUR_WEB_APP_URL"; // Ganti dengan URL Google Apps Script
+    
+    document.getElementById("checkinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const form = e.target;
+      const formData = {
+        nama: form.nama.value,
+        ic: form.ic.value,
+        telefon: form.telefon.value,
+        email: form.email.value,
+        alamat: form.alamat.value,
+        checkin: form.checkin.value,
+        checkout: form.checkout.value,
+        bilangan: form.bilangan.value,
+        lokasi: form.lokasi.value,
+        persetujuan: form.persetujuan.checked,
+        pengesahanGambar: form.pengesahanGambar.checked,
+        tarikhTandatangan: form.tarikhTandatangan.value
+      };
+
+      try {
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          body: JSON.stringify(formData),
+          headers: { "Content-Type": "application/json" }
+        });
+        
+        const result = await response.json();
+        
+        if (result.status === "success") {
+          document.getElementById("responseMsg").innerHTML = 
+            `<p class="success">✅ Tempahan berjaya disimpan!<br>Rujukan Booking: <b>${result.bookingRef}</b></p>`;
+          form.reset();
+        } else {
+          document.getElementById("responseMsg").innerHTML = 
+            `<p class="error">❌ Ralat: ${result.message}</p>`;
+        }
+      } catch (err) {
+        document.getElementById("responseMsg").innerHTML = 
+          `<p class="error">⚠️ Gagal sambung server. Cuba lagi.</p>`;
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
